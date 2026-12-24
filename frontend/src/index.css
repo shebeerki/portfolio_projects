@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/hanken-grotesk';
+
+@theme {
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Anybody Variable', 'Arial Black', sans-serif;
+  --color-ink: #1b1230;
+  --color-quiet: #5d5670;
+  --color-line: #ddd9e6;
+  --color-cobalt: #2f4bff;
+  --color-coral: #ff7a59;
+  --color-sun: #ffc93c;
+  --color-mint: #3fd6a8;
+  --color-pink: #ffb3e0;
+  --color-plum: #3d1766;
+}
+
+/* data-accent dresses everything inside it in one project's colours. */
+@theme inline {
+  --color-field: var(--field);
+  --color-on: var(--on);
+  --color-soft: var(--soft);
+  --color-pop: var(--pop);
+}
+:root, [data-accent='cobalt'] { --field: #2f4bff; --on: #ffffff; --soft: #eceeff; --pop: #ffc93c; }
+[data-accent='coral'] { --field: #ff7a59; --on: #1b1230; --soft: #ffeee8; --pop: #2f4bff; }
+[data-accent='sun'] { --field: #ffc93c; --on: #1b1230; --soft: #fff5d8; --pop: #ff7a59; }
+[data-accent='mint'] { --field: #3fd6a8; --on: #1b1230; --soft: #e0f9f0; --pop: #3d1766; }
+[data-accent='pink'] { --field: #ffb3e0; --on: #1b1230; --soft: #ffeff9; --pop: #2f4bff; }
+[data-accent='plum'] { --field: #3d1766; --on: #ffffff; --soft: #f1eaf8; --pop: #ffb3e0; }
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { background: #fff; color: var(--color-ink); font-size: 17px; line-height: 1.6; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, summary, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.5; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  ::selection { background: var(--color-sun); color: var(--color-ink); }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 56px);
+}
+@utility title-xl {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-stretch: 118%;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-size: clamp(2.5rem, 7.2vw, 6.5rem);
+  overflow-wrap: anywhere;
+}
+@utility title-lg {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  font-size: clamp(1.9rem, 4vw, 3.25rem);
+}
+@utility title-md {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-stretch: 106%;
+  line-height: 1.2;
+  font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+}
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.6rem 1.35rem;
+  border-radius: 999px;
+  font-weight: 650;
+  transition: transform 0.15s;
+  &:hover:not(:disabled) { transform: translateY(-2px); }
+}
+@utility field {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.55rem 0.8rem;
+  border: 1.5px solid #8d86a0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { transition: none !important; animation: none !important; }
+}
