@@ -1,0 +1,138 @@
+{
+  "slug": "askbuddy",
+  "name": "AskBuddy",
+  "tagline": "A study assistant for schools that answers from class materials and shows the passage behind every answer.",
+  "category": "AI product",
+  "status": "in-progress",
+  "accent": "coral",
+  "role": "Design, backend, frontend, infrastructure",
+  "team": "Solo",
+  "timeline": "December 2026",
+  "repoUrl": "https://github.com/shebeerki/ask_buddy",
+  "liveUrl": "",
+  "featured": true,
+  "published": true,
+  "sortOrder": 1,
+  "description": "AskBuddy is a full-stack retrieval-augmented generation (RAG) app. Teachers upload course materials to a class. Students ask questions in plain language and get streamed answers from Claude, each with numbered citations that open the source document.\n\nKeyword search and vector search both run inside one Postgres database, and the rules about who can see which document run in the same SQL.",
+  "problem": "Students want quick answers, but a general chatbot answers from anywhere, and a student can't tell a correct explanation from a confident mistake. Schools also need to know that one class can't read another's files and that unsuitable uploads never reach children.",
+  "solution": "Answers come only from materials the student is allowed to read, with the passages shown beside them. When nothing relevant is found, the app says so without calling the model. Every upload is checked before it becomes searchable, and flagged files wait for an admin.",
+  "highlights": [
+    { "value": "2", "label": "search methods merged: keyword and vector" },
+    { "value": "8", "label": "best passages sent to the model per question" },
+    { "value": "150+", "label": "automated tests in the backend" },
+    { "value": "25", "label": "architecture decisions written down" }
+  ],
+  "features": [
+    { "title": "Answers you can check", "description": "Each claim carries a numbered citation. Selecting one opens the source document." },
+    { "title": "Live upload status", "description": "Files are processed in the background and the browser follows along over a WebSocket." },
+    { "title": "Narrow by topic", "description": "Pick a class, subject or chapter and both searches are limited to those documents." },
+    { "title": "Approval chain", "description": "Admins approve teachers, and teachers approve the students in their classes." },
+    { "title": "Content check", "description": "Claude reviews each upload before indexing. Flagged files are held with nothing stored for search." },
+    { "title": "Works on a phone", "description": "The full study flow fits a 390-pixel screen, in light and dark themes." }
+  ],
+  "useCases": [
+    { "title": "Revise before a test", "actor": "Student", "description": "Ask for the key ideas of a chapter or a short quiz, then open the cited page to read more." },
+    { "title": "Share a term's materials", "actor": "Teacher", "description": "Upload PDFs, Word files and notes in bulk, tag them with a subject, and try questions in teacher test mode first." },
+    { "title": "Keep the library suitable", "actor": "School admin", "description": "Review files the content check has held, then approve or reject them." },
+    { "title": "Onboard a class", "actor": "Teacher", "description": "Approve students as they sign up. They see their own class's materials and nothing else." }
+  ],
+  "workflows": [
+    {
+      "title": "Answering a question",
+      "description": "Both searches run at the same time. Permission filters are part of each query.",
+      "nodes": [
+        { "id": "q", "label": "Student asks", "detail": "The question arrives with an optional class, subject or chapter, which becomes a list of allowed document ids.", "kind": "input", "col": 0, "row": 1 },
+        { "id": "gate", "label": "Anything to search?", "detail": "Checked in code before any model call. If the student has no indexed documents, nothing is embedded or searched.", "kind": "decision", "col": 1, "row": 1 },
+        { "id": "fixed", "label": "Fixed reply", "detail": "A saved message explains what to do next. No model call means no invented answer and no cost.", "kind": "output", "col": 1, "row": 2 },
+        { "id": "bm25", "label": "Keyword search", "detail": "BM25 ranking through pg_search. The filter columns live inside the index, so permissions apply during the scan. Returns the top 50.", "kind": "store", "col": 3, "row": 0 },
+        { "id": "embed", "label": "Embed question", "detail": "OpenAI text-embedding-3-small turns the question into a 1,024-dimension vector while keyword search is already running.", "kind": "model", "col": 2, "row": 2 },
+        { "id": "vec", "label": "Vector search", "detail": "pgvector with an HNSW index and the same permission filters. Iterative scan keeps going until enough allowed rows are found. Returns the top 50.", "kind": "store", "col": 3, "row": 2 },
+        { "id": "rrf", "label": "Merge rankings", "detail": "Reciprocal Rank Fusion with k = 60 combines the two lists by position, so their scores never need to be comparable. The best 8 passages go on.", "kind": "process", "col": 4, "row": 1 },
+        { "id": "claude", "label": "Claude writes", "detail": "Passages are wrapped as numbered sources and marked as data, never instructions. Earlier chat turns are prompt-cached.", "kind": "model", "col": 5, "row": 1 },
+        { "id": "answer", "label": "Cited answer", "detail": "Streamed to the browser with Server-Sent Events, then saved with its sources and token usage.", "kind": "output", "col": 6, "row": 1 }
+      ],
+      "edges": [
+        { "from": "q", "to": "gate", "label": "" },
+        { "from": "gate", "to": "fixed", "label": "no" },
+        { "from": "gate", "to": "bm25", "label": "yes" },
+        { "from": "gate", "to": "embed", "label": "yes" },
+        { "from": "embed", "to": "vec", "label": "" },
+        { "from": "bm25", "to": "rrf", "label": "" },
+        { "from": "vec", "to": "rrf", "label": "" },
+        { "from": "rrf", "to": "claude", "label": "" },
+        { "from": "claude", "to": "answer", "label": "" }
+      ]
+    },
+    {
+      "title": "Processing an upload",
+      "description": "A file becomes searchable only after it passes the content check.",
+      "nodes": [
+        { "id": "up", "label": "Teacher uploads", "detail": "PDF, DOCX, Markdown or plain text, one file or many, with a subject for the batch.", "kind": "input", "col": 0, "row": 1 },
+        { "id": "chunk", "label": "Parse and split", "detail": "Text is extracted and split along its headings, so each passage keeps its place in the document.", "kind": "process", "col": 1, "row": 1 },
+        { "id": "check", "label": "Content check", "detail": "Claude returns a structured verdict. If the check itself fails, the file is held: it fails closed.", "kind": "model", "col": 2, "row": 1 },
+        { "id": "admin", "label": "Admin reviews", "detail": "Held files have no stored passages, so there is nothing for search to leak. Approval sends the file back into processing.", "kind": "decision", "col": 2, "row": 2 },
+        { "id": "cache", "label": "Embedding cache", "detail": "Keyed by model and a hash of the text. Retries, re-uploads and repeated passages reuse vectors already paid for.", "kind": "store", "col": 3, "row": 1 },
+        { "id": "embed", "label": "Embed new text", "detail": "Only passages missing from the cache go to the embedding provider, in batches.", "kind": "model", "col": 3, "row": 0 },
+        { "id": "save", "label": "Save passages", "detail": "Old passages are swapped for new ones in one transaction. A file replaced midway is dropped safely.", "kind": "store", "col": 4, "row": 1 },
+        { "id": "live", "label": "Browser updates", "detail": "Status changes travel through a Redis stream to the teacher's open page over a WebSocket.", "kind": "output", "col": 5, "row": 1 }
+      ],
+      "edges": [
+        { "from": "up", "to": "chunk", "label": "" },
+        { "from": "chunk", "to": "check", "label": "" },
+        { "from": "check", "to": "cache", "label": "clear" },
+        { "from": "check", "to": "admin", "label": "flagged" },
+        { "from": "admin", "to": "cache", "label": "approved" },
+        { "from": "cache", "to": "embed", "label": "missing" },
+        { "from": "embed", "to": "save", "label": "" },
+        { "from": "cache", "to": "save", "label": "found" },
+        { "from": "save", "to": "live", "label": "" }
+      ]
+    }
+  ],
+  "screenshots": [
+    { "url": "/seed/askbuddy/answer.webp", "alt": "A chat answer about circles with two numbered citations and the source passages below it", "caption": "An answer with its sources. Each card opens the document.", "device": "desktop" },
+    { "url": "/seed/askbuddy/landing.webp", "alt": "AskBuddy landing page with the headline Turn your class notes into answers you can check", "caption": "The landing page shows a cited answer before asking anyone to sign up.", "device": "desktop" },
+    { "url": "/seed/askbuddy/dark.webp", "alt": "The study page in the dark theme, with suggested prompts and topic filters", "caption": "A new study session in the dark theme.", "device": "desktop" },
+    { "url": "/seed/askbuddy/classes.webp", "alt": "The teacher's Classes page listing Grade 9 and Grade 10 with tabs for students and materials", "caption": "Teachers approve students and share materials per class.", "device": "desktop" },
+    { "url": "/seed/askbuddy/admin.webp", "alt": "The admin People page with filters for role, status and school", "caption": "Admins approve teachers and review held files.", "device": "desktop" },
+    { "url": "/seed/askbuddy/phone-chat.webp", "alt": "The study page on a phone", "caption": "Studying on a phone.", "device": "phone" },
+    { "url": "/seed/askbuddy/phone-landing.webp", "alt": "The landing page on a phone", "caption": "The landing page on a phone.", "device": "phone" }
+  ],
+  "tech": [
+    { "name": "Claude", "category": "AI", "purpose": "Writes the cited answers and checks uploads, with streaming, prompt caching and structured outputs" },
+    { "name": "OpenAI embeddings", "category": "AI", "purpose": "Turns passages and questions into 1,024-dimension vectors" },
+    { "name": "Python", "category": "Backend", "purpose": "Backend language, type-checked with mypy in strict mode" },
+    { "name": "FastAPI", "category": "Backend", "purpose": "Async API, answer streaming and WebSocket notifications" },
+    { "name": "SQLAlchemy", "category": "Backend", "purpose": "Async database access, with Alembic migrations" },
+    { "name": "PostgreSQL", "category": "Data", "purpose": "One database for accounts, documents, passages and chats" },
+    { "name": "ParadeDB", "category": "Data", "purpose": "Adds BM25 keyword ranking to Postgres" },
+    { "name": "pgvector", "category": "Data", "purpose": "Stores embeddings and searches them with HNSW" },
+    { "name": "Redis", "category": "Data", "purpose": "Streams that carry live status updates" },
+    { "name": "React", "category": "Frontend", "purpose": "Study, library, class and admin pages" },
+    { "name": "TypeScript", "category": "Frontend", "purpose": "Frontend language" },
+    { "name": "Tailwind CSS", "category": "Frontend", "purpose": "Styling, with light and dark themes" },
+    { "name": "Docker", "category": "Infrastructure", "purpose": "Same services locally and in hosting" },
+    { "name": "Railway", "category": "Infrastructure", "purpose": "Hosting setup: four services behind one public address" }
+  ],
+  "decisions": [
+    { "title": "Keep keyword and vector search in one Postgres database", "context": "Questions mix exact terms such as names and formulas with loose descriptions. Keyword search is good at the first and vector search at the second.", "choice": "ParadeDB supplies BM25 and pgvector supplies HNSW, as two indexes on the same table. Reciprocal Rank Fusion merges the results.", "alternatives": "Vector search alone, or a separate search service kept in sync with the database.", "tradeoff": "Managed Postgres services don't offer the BM25 extension, so I host the database container myself." },
+    { "title": "Enforce permissions in SQL, never in the prompt", "context": "A student must never receive a passage from another class, whatever they type.", "choice": "Owner, class and version filters sit inside both search queries. The columns are copied onto each passage, so no join is needed.", "alternatives": "Filtering results after the search, or telling the model what not to reveal.", "tradeoff": "Permission data is duplicated on every passage and has to be kept in step with its document." },
+    { "title": "Don't call the model when there is nothing to answer from", "context": "With no documents, Claude still answered from general knowledge, even though the prompt told it not to.", "choice": "Code decides first. If there are no indexed documents or no passages, the student gets a fixed reply.", "alternatives": "Stronger prompt wording, which is still a matter of probability. A similarity cut-off needs an evaluation set first.", "tradeoff": "An off-topic question still reaches the model when some documents exist, because vector search always returns its nearest matches." },
+    { "title": "Hold an upload when the content check fails", "context": "The users are children. A keyword list can't tell a history chapter on war from something unsuitable.", "choice": "Claude reviews the text before indexing. A flagged file, or one whose check errored, is held with no passages stored.", "alternatives": "Keyword lists, or indexing first and hiding flagged files later.", "tradeoff": "It adds model calls to each upload, and very long files are sampled, so a short passage could be missed." },
+    { "title": "Switch to hosted embeddings", "context": "The local model needed 2 to 3 GB of memory, more than the hosting plan allowed. The next provider rejected uploads with rate limits.", "choice": "OpenAI text-embedding-3-small at 1,024 dimensions, which kept the schema unchanged. Changing the model re-embeds everything at startup.", "alternatives": "Paying for a larger server to keep the local model.", "tradeoff": "Passage text goes to an outside provider, and each new passage has a small cost." }
+  ],
+  "challenges": [
+    { "title": "A file replaced while it is being processed", "problem": "Processing runs in the background. If a teacher uploads a new version midway, the slower first run could overwrite the newer content.", "solution": "Before saving, the job locks the document row and checks that its file is still the current one. If not, it stops and is recorded as superseded." },
+    { "title": "Vectors from different models can't be compared", "problem": "Changing the embedding provider leaves old and new vectors side by side, and distances between them mean nothing.", "solution": "Each passage records the model that embedded it, and search only considers the current one. Outdated documents are queued again at startup." }
+  ],
+  "limitations": [
+    "Search quality has not been measured yet. An evaluation suite is specified and in progress.",
+    "The design is sized for about a million passages, but it has not been load-tested.",
+    "Automated tests use stand-in models. A full manual check against the live AI services is still open."
+  ],
+  "roadmap": [
+    "Compare keyword, vector and combined search on a reviewed question set",
+    "Grade answers for faithfulness and correct citations",
+    "Measure how often the content check is right on labelled files"
+  ]
+}

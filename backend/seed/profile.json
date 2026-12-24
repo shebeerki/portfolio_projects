@@ -1,0 +1,11 @@
+{
+  "name": "Shebeer",
+  "headline": "AI engineer building full-stack products",
+  "intro": "I take language-model ideas all the way to working software: search, prompts, permissions, interface and deployment. Every project here shows how it works and why I built it that way.",
+  "about": "I like the parts of AI products that decide whether people can trust them: what the model is allowed to see, where an answer came from, and what happens when there is nothing good to say.\n\nI write the decision down before I write the code. The case studies on this site include those decisions, the options I turned down, and what is still unfinished.",
+  "location": "",
+  "email": "",
+  "available": "",
+  "resumeUrl": "",
+  "links": [{ "label": "GitHub", "url": "https://github.com/shebeerki" }]
+}
