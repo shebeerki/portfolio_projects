@@ -71,14 +71,15 @@ an existing database.
 ## Deploy to AWS
 
 `infra/` is Terraform for one `t4g.medium` server with HTTPS, a separate 30 GB EBS volume for all
-content, and usage tracking. You need Terraform and an AWS CLI that is signed in.
+content, and usage tracking. You need Terraform 1.10 or later and an AWS CLI that is signed in to
+the right account (`aws sts get-caller-identity` shows which).
 
 The server builds from GitHub, so push your changes first. Then:
 
 ```bash
 cd infra
 cp terraform.tfvars.example terraform.tfvars   # set alert_email
-terraform init
+terraform init -backend-config=backend.hcl
 terraform plan -out tfplan
 terraform apply tfplan
 ```
@@ -112,4 +113,6 @@ on the server. Volumes can't be made smaller.
 **Backups:** there are none yet beyond the EBS volume itself. Terraform refuses to delete that
 volume; to remove everything, delete its `prevent_destroy` line first.
 
-Keep `infra/terraform.tfstate` safe: it is how Terraform knows what it created. Git ignores it.
+**State:** Terraform records what it created in the S3 bucket named in `infra/backend.hcl`. Keep
+versioning on for that bucket, so a damaged state file can be restored. The AWS user or role that
+runs Terraform needs the permissions in `infra/iam-policy.json`.

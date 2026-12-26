@@ -2,6 +2,24 @@
   "Version": "2012-10-17",
   "Statement": [
     {
+      "Sid": "StateBucket",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::shebi-portfolio-projects"
+    },
+    {
+      "Sid": "StateFile",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::shebi-portfolio-projects/portfolio/terraform.state"
+    },
+    {
+      "Sid": "StateLock",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::shebi-portfolio-projects/portfolio/terraform.state.tflock"
+    },
+    {
       "Sid": "ReadOnly",
       "Effect": "Allow",
       "Action": ["ec2:Describe*", "cloudwatch:DescribeAlarms", "cloudwatch:GetDashboard", "cloudwatch:ListDashboards", "cloudwatch:GetMetricData", "cloudwatch:ListMetrics", "cloudwatch:ListTagsForResource", "tag:GetResources", "ce:Get*", "ce:List*", "budgets:ViewBudget", "budgets:ListTagsForResource"],
