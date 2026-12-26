@@ -1,0 +1,70 @@
+#!/bin/bash
+# Runs once, on the first start of a new server. Log: /var/log/cloud-init-output.log
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+# The public address and the data volume are attached just after the server starts.
+for _ in $(seq 120); do curl -fsS -m 5 -o /dev/null https://github.com && break; sleep 5; done
+disk=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${replace(volume_id, "-", "")}
+for _ in $(seq 120); do [ -e "$disk" ] && break; sleep 5; done
+[ -e "$disk" ] || { echo "Data volume $disk never appeared"; exit 1; }
+
+# Format only an empty disk. blkid returns 2 when it finds nothing; any other error stops here.
+code=0; blkid -p "$disk" || code=$?
+if [ "$code" = 2 ]; then mkfs.ext4 -L data "$disk"; elif [ "$code" != 0 ]; then exit "$code"; fi
+udevadm settle
+mkdir -p /data
+echo "UUID=$(blkid -p -s UUID -o value "$disk") /data ext4 defaults,nofail 0 2" >> /etc/fstab
+systemctl daemon-reload
+mount /data
+resize2fs "$disk" # after the volume was made larger in Terraform
+mkdir -p /data/db /data/uploads /data/caddy /data/config
+chown 10001 /data/uploads # the user inside the app container
+
+# Docker waits for the disk and keeps container logs small.
+mkdir -p /etc/docker /etc/systemd/system/docker.service.d
+echo '{"log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"3"}}' > /etc/docker/daemon.json
+printf '[Unit]\nRequiresMountsFor=/data\n' > /etc/systemd/system/docker.service.d/data.conf
+# Ubuntu may be running its own updates on first start, so wait for it.
+echo 'DPkg::Lock::Timeout "600";' > /etc/apt/apt.conf.d/90wait
+for _ in $(seq 30); do apt-get update && break; sleep 10; done
+apt-get install -y docker.io docker-compose-v2 docker-buildx git
+
+# Disk and memory figures, which AWS can't see from outside the server.
+curl -fsSL -o /tmp/agent.deb https://amazoncloudwatch-agent.s3.amazonaws.com/ubuntu/arm64/latest/amazon-cloudwatch-agent.deb
+apt-get install -y /tmp/agent.deb
+cat > /opt/aws/amazon-cloudwatch-agent/etc/portfolio.json <<'JSON'
+{
+  "agent": { "metrics_collection_interval": 300 },
+  "metrics": {
+    "namespace": "${namespace}",
+    "append_dimensions": { "InstanceId": "$${aws:InstanceId}" },
+    "metrics_collected": {
+      "disk": { "resources": ["/", "/data"], "measurement": ["used_percent", "used"], "drop_device": true },
+      "mem": { "measurement": ["used_percent"] }
+    }
+  }
+}
+JSON
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/portfolio.json
+
+git clone --branch '${repo_branch}' '${repo_url}' /opt/portfolio
+# Secrets stay on the data volume, so a replaced server keeps the same passwords.
+[ -e /data/config/.env ] || /opt/portfolio/scripts/init-env.sh /data/config > /dev/null
+
+cat > /usr/local/bin/portfolio-deploy <<'SCRIPT'
+#!/bin/bash
+# Deploys the latest commit.
+set -euo pipefail
+export HOME=/root DOMAIN='${domain}'
+cd /opt/portfolio
+git pull --ff-only
+docker compose --env-file /data/config/.env -f docker-compose.yml -f docker-compose.prod.yml \
+  up -d --build --wait --remove-orphans
+docker image prune -f
+docker builder prune -f --filter until=168h
+echo "Deployed $(git log -1 --format='%h %s') to https://$DOMAIN"
+SCRIPT
+chmod 755 /usr/local/bin/portfolio-deploy
+portfolio-deploy

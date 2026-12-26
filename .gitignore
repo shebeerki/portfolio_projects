@@ -5,3 +5,13 @@ dist/
 !.env.example
 backend/uploads/
 backend/server
+
+# Terraform: state can hold sensitive values
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+tfplan
+
+# AWS access keys downloaded from the console
+*accessKeys*.csv

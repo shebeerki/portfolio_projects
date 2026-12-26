@@ -4,3 +4,4 @@
 **/.env.*
 backend/uploads
 .git
+infra

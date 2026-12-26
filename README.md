@@ -54,6 +54,7 @@ If the full site is running, stop it with `make down` first: it also uses port 8
 | `frontend/src/pages/` | Home and case study |
 | `frontend/src/components/` | Diagram, gallery, stretching name, contact form |
 | `frontend/src/admin/` | The editor |
+| `infra/` | Terraform for AWS |
 
 Once the site has started, change content in the editor. Editing the seed files has no effect on
 an existing database.
@@ -67,9 +68,48 @@ an existing database.
 | `POST /api/admin/login`, `/api/admin/logout` | Session cookie |
 | `/api/admin/projects[/:id]`, `/profile`, `/messages[/:id]`, `/uploads` | Editor, signed in only |
 
-## Before going public
+## Deploy to AWS
 
-- Set `SITE_URL` to the `https://` address. It is used in link previews and turns on Secure cookies.
-- Put a reverse proxy with HTTPS in front, and set `TRUSTED_PROXIES` to its address. Otherwise all
-  visitors share one rate limit.
-- Back up both Docker volumes: `db` (content) and `uploads` (images).
+`infra/` is Terraform for one `t4g.medium` server with HTTPS, a separate 30 GB EBS volume for all
+content, and usage tracking. You need Terraform and an AWS CLI that is signed in.
+
+The server builds from GitHub, so push your changes first. Then:
+
+```bash
+cd infra
+cp terraform.tfvars.example terraform.tfvars   # set alert_email
+terraform init
+terraform plan -out tfplan
+terraform apply tfplan
+```
+
+The site is ready about 10 minutes later, at the `site` address that Terraform prints. Confirm the
+subscription email from AWS, or alerts won't reach you.
+
+To run commands on the server, open the `connect` address. There is no SSH port.
+
+| Task | Command on the server |
+| --- | --- |
+| See the editor password | `sudo grep ADMIN_PASSWORD /data/config/.env` |
+| Deploy the latest push | `sudo portfolio-deploy` |
+| Check disk space | `df -h / /data` |
+| Read the setup log | `sudo tail -50 /var/log/cloud-init-output.log` |
+
+**Your own domain:** point its A record at `ip_address`, set `domain` in `terraform.tfvars` and
+apply. This replaces the server, with some minutes offline; content stays on the EBS volume.
+
+**Usage:** `usage_dashboard` charts storage, EBS activity, memory, CPU and network. Emails go out
+when a disk is 80% full, memory reaches 90%, CPU stays above 80%, the server fails its health
+check, or cost nears the monthly budget.
+
+**Cost of this project:** everything is tagged `Project = portfolio`, and `all_resources` lists it.
+About a day after the first apply, set `activate_cost_tag = true` and apply again. The budget then
+counts only this project, and Cost Explorer can filter by the tag.
+
+**More storage:** raise `data_volume_gb`, apply, then run `sudo resize2fs $(findmnt -no SOURCE /data)`
+on the server. Volumes can't be made smaller.
+
+**Backups:** there are none yet beyond the EBS volume itself. Terraform refuses to delete that
+volume; to remove everything, delete its `prevent_destroy` line first.
+
+Keep `infra/terraform.tfstate` safe: it is how Terraform knows what it created. Git ignores it.

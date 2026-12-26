@@ -1,0 +1,32 @@
+# Added to docker-compose.yml on the server: HTTPS in front, and all data on the EBS volume.
+services:
+  app:
+    environment:
+      SITE_URL: https://${DOMAIN:?set DOMAIN}
+      TRUSTED_PROXIES: 172.30.0.0/24 # Caddy, so rate limits see each visitor's own address
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:8080
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ${DATA_DIR:-/data}/caddy:/data # certificates
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  db:
+    driver_opts: { type: none, o: bind, device: "${DATA_DIR:-/data}/db" }
+  uploads:
+    driver_opts: { type: none, o: bind, device: "${DATA_DIR:-/data}/uploads" }
