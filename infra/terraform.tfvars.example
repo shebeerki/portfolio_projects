@@ -2,4 +2,5 @@
 alert_email = "you@example.com"
 
 # domain            = "example.com"
+# route53_zone_id   = "Z0123456789ABC" # lets Terraform create the domain's A record
 # activate_cost_tag = true   # about a day after the first apply

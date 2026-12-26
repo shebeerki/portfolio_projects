@@ -96,8 +96,11 @@ To run commands on the server, open the `connect` address. There is no SSH port.
 | Check disk space | `df -h / /data` |
 | Read the setup log | `sudo tail -50 /var/log/cloud-init-output.log` |
 
-**Your own domain:** point its A record at `ip_address`, set `domain` in `terraform.tfvars` and
-apply. This replaces the server, with some minutes offline; content stays on the EBS volume.
+**Your own domain:** set `domain`, then point its A record at `ip_address`. If its DNS is in Route 53,
+set `route53_zone_id` too and Terraform creates the record; change the domain name in
+`infra/iam-policy.json` to yours first. In GitHub Actions these are the `DOMAIN` and
+`ROUTE53_ZONE_ID` variables. Changing `domain` replaces the server, with some minutes offline;
+content stays on the EBS volume.
 
 **Usage:** `usage_dashboard` charts storage, EBS activity, memory, CPU and network. Emails go out
 when a disk is 80% full, memory reaches 90%, CPU stays above 80%, the server fails its health

@@ -73,6 +73,24 @@
       }
     },
     {
+      "Sid": "ReadDnsZone",
+      "Effect": "Allow",
+      "Action": ["route53:GetHostedZone", "route53:ListResourceRecordSets", "route53:GetChange"],
+      "Resource": ["arn:aws:route53:::hostedzone/*", "arn:aws:route53:::change/*"]
+    },
+    {
+      "Sid": "OnlyTheSiteARecord",
+      "Effect": "Allow",
+      "Action": "route53:ChangeResourceRecordSets",
+      "Resource": "arn:aws:route53:::hostedzone/*",
+      "Condition": {
+        "ForAllValues:StringEquals": {
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["techion.space"],
+          "route53:ChangeResourceRecordSetsRecordTypes": ["A"]
+        }
+      }
+    },
+    {
       "Sid": "UbuntuImageLookup",
       "Effect": "Allow",
       "Action": "ssm:GetParameter",

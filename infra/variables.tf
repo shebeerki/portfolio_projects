@@ -20,6 +20,12 @@ variable "domain" {
   default     = ""
 }
 
+variable "route53_zone_id" {
+  description = "Route 53 hosted zone of the domain, e.g. Z0123456789ABC. Empty means you add the A record yourself."
+  type        = string
+  default     = ""
+}
+
 variable "repo_url" {
   description = "Public Git repository to deploy."
   type        = string

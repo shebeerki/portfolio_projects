@@ -11,6 +11,7 @@ backend/server
 *.tfstate
 *.tfstate.*
 *.tfvars
+/terraform.json
 tfplan
 
 # AWS access keys downloaded from the console

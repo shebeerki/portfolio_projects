@@ -18,6 +18,7 @@ concurrency: terraform
 env:
   TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
   TF_VAR_domain: ${{ vars.DOMAIN }}
+  TF_VAR_route53_zone_id: ${{ vars.ROUTE53_ZONE_ID }}
 
 defaults:
   run:
