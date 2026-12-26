@@ -20,10 +20,10 @@ variable "domain" {
   default     = ""
 }
 
-variable "route53_zone_id" {
-  description = "Route 53 hosted zone of the domain, e.g. Z0123456789ABC. Empty means you add the A record yourself."
-  type        = string
-  default     = ""
+variable "manage_dns" {
+  description = "Create the domain's A record in Route 53. Set to false if its DNS is somewhere else."
+  type        = bool
+  default     = true
 }
 
 variable "repo_url" {
