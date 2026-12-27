@@ -59,7 +59,7 @@ export function CaseStudy({ p, next }: { p: Project; next?: Summary }) {
     <article data-accent={p.accent}>
       <SideNav items={[{ id: 'home', label: 'Home', icon: House, to: '/' }, ...sections]} />
       <header className="relative isolate overflow-clip">
-        <div aria-hidden className="absolute inset-x-0 top-[30%] bottom-[12%] -z-10 -skew-y-6 bg-teal/25" />
+        <div aria-hidden className="absolute inset-x-0 top-[30%] bottom-[12%] -z-10 -skew-y-6 bg-second/15" />
         <div className="wrap grid items-center gap-x-14 gap-y-10 pt-28 pb-20 lg:min-h-[88vh] xl:grid-cols-[1fr_1.05fr]">
           <div>
             <p className="spaced text-slate">{p.category}</p>
@@ -68,8 +68,8 @@ export function CaseStudy({ p, next }: { p: Project; next?: Summary }) {
             <TechRow names={p.tech.map((t) => t.name)} max={9} className="mt-6" />
             {(p.liveUrl || p.repoUrl) && (
               <div className="mt-7 flex flex-wrap gap-3">
-                {p.liveUrl && <a className="btn bg-cobalt text-white" href={p.liveUrl} target="_blank" rel="noreferrer">Open the app <ArrowUpRight aria-hidden size={18} /></a>}
-                {p.repoUrl && <a className={`btn ${p.liveUrl ? 'border border-teal bg-white text-teal' : 'bg-cobalt text-white'}`} href={p.repoUrl} target="_blank" rel="noreferrer">View the code <ArrowUpRight aria-hidden size={18} /></a>}
+                {p.liveUrl && <a className="btn bg-brand text-white" href={p.liveUrl} target="_blank" rel="noreferrer">Open the app <ArrowUpRight aria-hidden size={18} /></a>}
+                {p.repoUrl && <a className={`btn ${p.liveUrl ? 'border border-second bg-white text-second' : 'bg-brand text-white'}`} href={p.repoUrl} target="_blank" rel="noreferrer">View the code <ArrowUpRight aria-hidden size={18} /></a>}
               </div>
             )}
             <dl className="mt-9 grid grid-cols-2 gap-x-6 gap-y-4">
@@ -94,7 +94,7 @@ export function CaseStudy({ p, next }: { p: Project; next?: Summary }) {
               {p.highlights.map((h) => (
                 <div key={h.label} className="flex flex-col-reverse justify-end text-center">
                   <dt className="mx-auto mt-2 max-w-[24ch] leading-snug">{h.label}</dt>
-                  <dd className="font-display text-[clamp(2.5rem,4.5vw,3.75rem)] leading-none font-extrabold text-cobalt lining-nums">{h.value}</dd>
+                  <dd className="font-display text-[clamp(2.5rem,4.5vw,3.75rem)] leading-none font-extrabold text-brand lining-nums">{h.value}</dd>
                 </div>
               ))}
             </dl>
@@ -112,7 +112,7 @@ export function CaseStudy({ p, next }: { p: Project; next?: Summary }) {
           {p.workflows.length > 1 && (
             <div role="group" aria-label="Choose a workflow" className="mb-6 flex flex-wrap justify-center gap-2">
               {p.workflows.map((w, i) => (
-                <button key={w.title} aria-pressed={w === workflow} onClick={() => setFlow(i)} className="btn min-h-11 rounded-full border border-teal bg-white aria-pressed:bg-teal aria-pressed:text-white">{w.title}</button>
+                <button key={w.title} aria-pressed={w === workflow} onClick={() => setFlow(i)} className="btn min-h-11 rounded-full border border-second bg-white aria-pressed:bg-second aria-pressed:text-white">{w.title}</button>
               ))}
             </div>
           )}
@@ -144,11 +144,11 @@ export function CaseStudy({ p, next }: { p: Project; next?: Summary }) {
           <div className="grid gap-10">
             {groups.map(([category, items]) => (
               <div key={category} className="grid gap-x-10 gap-y-3 border-t border-line pt-6 md:grid-cols-[180px_1fr]">
-                <h3 className="title-md text-teal">{category}</h3>
+                <h3 className="title-md text-second">{category}</h3>
                 <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
                   {items?.map((t) => (
                     <div key={t.name} className="grid grid-cols-[3.5rem_1fr] grid-rows-[auto_1fr] gap-x-4">
-                      <span className="row-span-2 grid size-14 place-items-center rounded-full border-2 border-teal bg-white"><TechLogo name={t.name} size={26} /></span>
+                      <span className="row-span-2 grid size-14 place-items-center rounded-full border-2 border-second bg-white"><TechLogo name={t.name} size={26} /></span>
                       <dt className="title-md">{t.name}</dt><dd className="col-start-2">{t.purpose}</dd>
                     </div>
                   ))}
@@ -166,7 +166,7 @@ export function CaseStudy({ p, next }: { p: Project; next?: Summary }) {
               <details key={d.title} open={i === 0} className="card group px-6">
                 <summary className="flex list-none items-center justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
                   <h3 className="title-md">{d.title}</h3>
-                  <Plus aria-hidden className="shrink-0 text-cobalt transition-transform group-open:rotate-45" />
+                  <Plus aria-hidden className="shrink-0 text-brand transition-transform group-open:rotate-45" />
                 </summary>
                 <dl className="grid gap-x-10 gap-y-6 pb-7 md:grid-cols-2">
                   {[['Why it came up', d.context], ['What I chose', d.choice], ['What I turned down', d.alternatives], ['What it costs', d.tradeoff]].map(([k, v]) => v && (
@@ -204,7 +204,7 @@ export function CaseStudy({ p, next }: { p: Project; next?: Summary }) {
       )}
 
       {next && (
-        <Link to={`/projects/${next.slug}`} className="group block bg-linear-to-br from-[#1477d4] to-[#2f55dc] text-white">
+        <Link to={`/projects/${next.slug}`} className="group block bg-linear-to-br from-brand to-second text-white">
           <div className="wrap flex flex-wrap items-center justify-between gap-6 py-14">
             <div><p className="spaced">Next project</p><p className="title-xl mt-2">{next.name}</p></div>
             <ArrowRight aria-hidden size={56} className="transition-transform group-hover:translate-x-3" />

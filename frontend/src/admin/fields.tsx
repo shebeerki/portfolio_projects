@@ -99,7 +99,7 @@ export function Repeater<T extends object>({ items, set, blank, fields, noun, ch
           {children?.(item, (v) => replace(i, v))}
         </fieldset>
       ))}
-      <button type="button" className="btn justify-self-start border border-teal" onClick={() => set([...items, blank()])}>Add {noun}</button>
+      <button type="button" className="btn justify-self-start border border-second" onClick={() => set([...items, blank()])}>Add {noun}</button>
     </div>
   )
 }
@@ -129,7 +129,7 @@ export function SaveBar({ dirty, save, children }: { dirty: boolean; save: () =>
   }
   return (
     <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center gap-4 border-t border-line bg-white px-4 py-3">
-      <button type="button" className="btn bg-cobalt text-white" disabled={busy || !dirty} onClick={run}>{busy ? 'Saving' : 'Save'}</button>
+      <button type="button" className="btn bg-brand text-white" disabled={busy || !dirty} onClick={run}>{busy ? 'Saving' : 'Save'}</button>
       <p role={note?.bad ? 'alert' : 'status'} className={note?.bad ? 'font-semibold text-[#b3261e]' : 'text-quiet'}>{note?.text ?? (dirty ? 'You have unsaved changes' : '')}</p>
       <span className="grow" />
       {children}

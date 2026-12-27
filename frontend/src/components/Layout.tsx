@@ -35,7 +35,7 @@ export function Layout() {
   const social = (
     <ul className="flex gap-1">
       {profile.links.map((l) => (
-        <li key={l.url}><a href={l.url} target="_blank" rel="noreferrer" aria-label={l.label} title={l.label} className="grid size-11 place-items-center rounded-full bg-white/0 transition-colors hover:text-cobalt max-lg:bg-white"><SiteLogo url={l.url} /></a></li>
+        <li key={l.url}><a href={l.url} target="_blank" rel="noreferrer" aria-label={l.label} title={l.label} className="grid size-11 place-items-center rounded-full bg-white/0 transition-colors hover:text-brand max-lg:bg-white"><SiteLogo url={l.url} /></a></li>
       ))}
     </ul>
   )
@@ -48,7 +48,7 @@ export function Layout() {
           {(!home || scrolled) && <Link to="/" className="title-md py-2">{profile.name}</Link>}
           <div className="ml-auto flex items-center gap-3">
             <div className="max-sm:hidden">{social}</div>
-            <Link to={home ? { hash: 'contact' } : '/#contact'} className="spaced flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-slate hover:text-cobalt max-lg:bg-white"><Mail aria-hidden size={20} />Get in touch</Link>
+            <Link to={home ? { hash: 'contact' } : '/#contact'} className="spaced flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-slate hover:text-brand max-lg:bg-white"><Mail aria-hidden size={20} />Get in touch</Link>
           </div>
         </div>
       </header>
@@ -63,7 +63,7 @@ export function Layout() {
         </div>
       </footer>
       <button type="button" aria-label="Back to top" onClick={() => scrollTo({ top: 0 })} tabIndex={scrolled ? 0 : -1}
-        className={`fixed right-4 bottom-4 z-30 grid size-11 place-items-center rounded-full bg-cobalt text-white transition-opacity ${scrolled ? '' : 'pointer-events-none opacity-0'}`}><ArrowUp aria-hidden size={20} /></button>
+        className={`fixed right-4 bottom-4 z-30 grid size-11 place-items-center rounded-full bg-brand text-white transition-opacity ${scrolled ? '' : 'pointer-events-none opacity-0'}`}><ArrowUp aria-hidden size={20} /></button>
       <ScrollRestoration />
     </>
   )

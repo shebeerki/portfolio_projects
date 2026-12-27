@@ -55,13 +55,13 @@ function SignIn({ done }: { done: () => void }) {
     }
   }
   return (
-    <main className="grid min-h-dvh place-items-center bg-linear-to-br from-[#38a0f8] to-[#2f55dc] p-4">
+    <main className="grid min-h-dvh place-items-center bg-linear-to-br from-disc-from to-disc-to p-4">
       <form onSubmit={submit} className="card grid w-full max-w-md gap-5 p-7">
         <h1 className="title-lg">Portfolio editor</h1>
         <input type="hidden" name="username" value="admin" autoComplete="username" />
         <label className="font-semibold">Password<input className="field mt-1" type="password" name="password" autoComplete="current-password" required autoFocus /></label>
         {error && <p role="alert" className="rounded-lg bg-[#fdecea] px-4 py-3 font-semibold text-[#9c1c14]">{error}</p>}
-        <button className="btn bg-cobalt text-white">Sign in</button>
+        <button className="btn bg-brand text-white">Sign in</button>
         <Link to="/" className="justify-self-start underline underline-offset-4">Back to the site</Link>
       </form>
     </main>
@@ -77,7 +77,7 @@ function Projects() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="title-lg">Projects</h1>
-        <Link to="/admin/projects/new" className="btn bg-cobalt text-white">Add project</Link>
+        <Link to="/admin/projects/new" className="btn bg-brand text-white">Add project</Link>
       </div>
       {data.length === 0 && <p className="mt-8">No projects yet. Add the first one; it stays a draft until you publish it.</p>}
       <ul className="mt-8 grid gap-3">
@@ -113,7 +113,7 @@ function Messages() {
       {data.length === 0 && <p className="mt-8">No messages yet. Notes from the contact form appear here.</p>}
       <ul className="mt-8 grid gap-4">
         {paged.items.map((m) => (
-          <li key={m.id} className={`rounded-xl border-2 p-5 ${m.read ? 'border-line' : 'border-cobalt bg-soft'}`}>
+          <li key={m.id} className={`rounded-xl border-2 p-5 ${m.read ? 'border-line' : 'border-brand bg-soft'}`}>
             <p className="font-bold">{m.name} <a className="font-normal break-all underline" href={`mailto:${m.email}`}>{m.email}</a></p>
             <p className="text-[15px] text-quiet">{new Date(m.createdAt).toLocaleString()}</p>
             {m.subject && <p className="mt-3 font-bold break-words">{m.subject}</p>}

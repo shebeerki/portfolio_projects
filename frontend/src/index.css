@@ -5,15 +5,20 @@
 @theme {
   --font-sans: 'Open Sans Variable', system-ui, sans-serif;
   --font-display: 'Raleway Variable', 'Open Sans Variable', sans-serif;
-  --color-ink: #26313b;
-  --color-slate: #45505b;
-  --color-quiet: #5a6570;
-  --color-line: #dde3e8;
-  --color-mist: #f5f7f9;
-  --color-cobalt: #0563bb;
-  --color-teal: #2c6975;
-  --color-sea: #68b2a0;
-  --shadow-card: 0 6px 40px rgb(69 80 91 / 0.12);
+  /* Brand: change these to recolour the site. White text must stay readable on brand and second. */
+  --color-brand: #6d28d9; /* buttons, menu, links */
+  --color-second: #be185d; /* skill rings, project band, contact button */
+  --color-glow: #ec4899; /* pulsing rings */
+  --color-disc-from: #7c3aed; /* the big gradient circle */
+  --color-disc-to: #d0216f;
+  --color-tint: #f1e9fd; /* pale brand background */
+
+  --color-ink: #2b2438;
+  --color-slate: #4a4259;
+  --color-quiet: #625b70;
+  --color-line: #e4dfea;
+  --color-mist: #f8f6fb;
+  --shadow-card: 0 6px 40px rgb(74 66 89 / 0.12);
 }
 
 /* data-accent dresses everything inside it in one project's colours. */
@@ -22,10 +27,11 @@
   --color-on: var(--on);
   --color-soft: var(--soft);
 }
-:root, [data-accent='cobalt'] { --field: #0563bb; --on: #ffffff; --soft: #e6f1fb; }
-[data-accent='coral'] { --field: #ff9252; --on: #26313b; --soft: #fff0e6; }
-[data-accent='sun'] { --field: #ffbb2c; --on: #26313b; --soft: #fff6df; }
-[data-accent='mint'] { --field: #68b2a0; --on: #26313b; --soft: #e4f2ee; }
+:root { --field: var(--color-brand); --on: #ffffff; --soft: var(--color-tint); }
+[data-accent='cobalt'] { --field: #0563bb; --on: #ffffff; --soft: #e6f1fb; }
+[data-accent='coral'] { --field: #ff9252; --on: #2b2438; --soft: #fff0e6; }
+[data-accent='sun'] { --field: #ffbb2c; --on: #2b2438; --soft: #fff6df; }
+[data-accent='mint'] { --field: #68b2a0; --on: #2b2438; --soft: #e4f2ee; }
 [data-accent='pink'] { --field: #d9045f; --on: #ffffff; --soft: #fde7f0; }
 [data-accent='plum'] { --field: #6246d6; --on: #ffffff; --soft: #eeebfb; }
 
@@ -37,8 +43,8 @@
   p { text-wrap: pretty; }
   button, summary, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: 0.4; }
-  :focus-visible { outline: 3px solid var(--color-cobalt); outline-offset: 3px; }
-  ::selection { background: var(--color-cobalt); color: #fff; }
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 3px; }
+  ::selection { background: var(--color-brand); color: #fff; }
 }
 
 /* The home page settles on a section when scrolling stops near its start. */
@@ -99,7 +105,7 @@
   width: 100%;
   min-height: 50px;
   padding: 0.7rem 1rem;
-  border: 1px solid #84909b;
+  border: 1px solid #8d849c;
   border-radius: 8px;
   background: var(--color-mist);
   color: var(--color-ink);

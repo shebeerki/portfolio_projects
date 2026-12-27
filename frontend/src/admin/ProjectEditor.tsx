@@ -77,8 +77,8 @@ export function ProjectEditor() {
       <Panel title="Basics">
         <div className="grid gap-4 sm:grid-cols-2">{BASICS.map((f) => <Field key={f.key} spec={f} value={p} set={setP} />)}</div>
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 font-semibold">
-          <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-cobalt" checked={p.published} onChange={(e) => setP({ ...p, published: e.target.checked })} />Published</label>
-          <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-cobalt" checked={p.featured} onChange={(e) => setP({ ...p, featured: e.target.checked })} />Featured at the top</label>
+          <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-brand" checked={p.published} onChange={(e) => setP({ ...p, published: e.target.checked })} />Published</label>
+          <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-brand" checked={p.featured} onChange={(e) => setP({ ...p, featured: e.target.checked })} />Featured at the top</label>
         </div>
       </Panel>
       <Panel title="Story"><div className="grid gap-4">{STORY.map((f) => <Field key={f.key} spec={f} value={p} set={setP} />)}</div></Panel>

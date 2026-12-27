@@ -42,7 +42,7 @@ export function SideNav({ items }: { items: NavItem[] }) {
         <ul className="grid gap-2">
           {items.map(({ id, label, icon: Icon, to }) => {
             const on = current === id
-            const look = `group/item pointer-events-auto flex h-12 w-full items-center overflow-hidden rounded-full transition-colors hover:bg-cobalt hover:text-white focus-visible:bg-cobalt focus-visible:text-white lg:w-fit ${on ? 'bg-cobalt text-white' : 'bg-[#eef1f4] text-slate'}`
+            const look = `group/item pointer-events-auto flex h-12 w-full items-center overflow-hidden rounded-full transition-colors hover:bg-brand hover:text-white focus-visible:bg-brand focus-visible:text-white lg:w-fit ${on ? 'bg-brand text-white' : 'bg-[#f1edf6] text-slate'}`
             const inside = (
               <>
                 <span className="grid size-12 shrink-0 place-items-center"><Icon aria-hidden size={20} /></span>

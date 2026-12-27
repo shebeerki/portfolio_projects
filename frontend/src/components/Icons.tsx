@@ -31,7 +31,7 @@ export function TechLogo({ name, size }: { name: string; size: number }) {
   if (logo) return <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} fill={`#${logo.hex}`}><path d={logo.path} /></svg>
   const words = name.split(/[\s_-]+/).filter(Boolean)
   const short = words.length > 1 ? words.slice(0, 2).map((w) => w[0]).join('') : name.slice(0, 2)
-  return <span aria-hidden className="font-display leading-none font-extrabold text-teal" style={{ fontSize: size * 0.62 }}>{short}</span>
+  return <span aria-hidden className="font-display leading-none font-extrabold text-second" style={{ fontSize: size * 0.62 }}>{short}</span>
 }
 
 /** A row of small logos. Screen readers get the names as text. */

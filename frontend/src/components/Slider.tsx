@@ -23,7 +23,7 @@ export function Slider({ label, className = '', children }: { label: string; cla
     row.current!.scrollBy({ left: by * (a && b ? b.offsetLeft - a.offsetLeft : 0), behavior: 'smooth' })
   }
   const scrolls = can.back || can.on
-  const arrow = 'btn size-12 rounded-full bg-cobalt p-0 text-white'
+  const arrow = 'btn size-12 rounded-full bg-brand p-0 text-white'
   return (
     <div>
       <div ref={row} role="region" aria-label={label} tabIndex={scrolls ? 0 : undefined} onScroll={check}

@@ -40,7 +40,7 @@ export function Gallery({ shots }: { shots: Screenshot[] }) {
                   <button type="button" aria-label="Previous screenshot" className="btn w-12 bg-white p-0 text-ink" onClick={() => step(-1)}><ArrowLeft aria-hidden size={20} /></button>
                   <button type="button" aria-label="Next screenshot" className="btn w-12 bg-white p-0 text-ink" onClick={() => step(1)}><ArrowRight aria-hidden size={20} /></button>
                 </>}
-                <button type="button" aria-label="Close" className="btn w-12 bg-cobalt p-0 text-white" onClick={() => dialog.current?.close()}><X aria-hidden size={20} /></button>
+                <button type="button" aria-label="Close" className="btn w-12 bg-brand p-0 text-white" onClick={() => dialog.current?.close()}><X aria-hidden size={20} /></button>
               </div>
             </div>
           </>

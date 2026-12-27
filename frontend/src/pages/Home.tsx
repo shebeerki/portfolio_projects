@@ -52,7 +52,7 @@ function About({ profile }: { profile: Profile }) {
         </div>
         <div className="grid gap-5 text-lg">
           {profile.about.split(/\n{2,}/).map((para) => <p key={para}>{para}</p>)}
-          {facts.map(([Icon, text]) => <p key={text} className="flex items-center gap-3 text-teal"><Icon aria-hidden size={20} className="shrink-0" />{text}</p>)}
+          {facts.map(([Icon, text]) => <p key={text} className="flex items-center gap-3 text-second"><Icon aria-hidden size={20} className="shrink-0" />{text}</p>)}
         </div>
       </div>
     </section>
@@ -62,15 +62,15 @@ function About({ profile }: { profile: Profile }) {
 function JobCard({ job }: { job: Job }) {
   const points = job.points.split('\n').map((p) => p.trim()).filter(Boolean)
   return (
-    <article className="flex w-[min(100%,34rem)] shrink-0 snap-center flex-col rounded-3xl bg-linear-to-tr from-white to-[#d3e2e5] p-7 shadow-card md:p-10">
+    <article className="flex w-[min(100%,34rem)] shrink-0 snap-center flex-col rounded-3xl bg-linear-to-tr from-white to-[#f6dcea] p-7 shadow-card md:p-10">
       {job.logo
         ? <img src={job.logo} alt="" className="mx-auto size-24 rounded-full bg-white object-contain" />
-        : <span aria-hidden className="mx-auto grid size-24 place-items-center rounded-full bg-white font-display text-4xl font-extrabold text-teal">{(job.company || job.role)[0]?.toUpperCase()}</span>}
+        : <span aria-hidden className="mx-auto grid size-24 place-items-center rounded-full bg-white font-display text-4xl font-extrabold text-second">{(job.company || job.role)[0]?.toUpperCase()}</span>}
       <h3 className="mt-5 text-2xl font-semibold text-slate">{job.role}</h3>
-      {job.company && <p className="text-lg font-bold text-teal">{job.company}</p>}
+      {job.company && <p className="text-lg font-bold text-second">{job.company}</p>}
       <TechRow names={job.tech.split(',').map((t) => t.trim()).filter(Boolean)} className="mt-4" />
       {job.period && <p className="mt-4 text-quiet">{job.period}</p>}
-      {points.length > 0 && <ul className="mt-4 grid list-disc gap-2 pl-5 marker:text-teal">{points.map((p) => <li key={p}>{p}</li>)}</ul>}
+      {points.length > 0 && <ul className="mt-4 grid list-disc gap-2 pl-5 marker:text-second">{points.map((p) => <li key={p}>{p}</li>)}</ul>}
     </article>
   )
 }
@@ -79,10 +79,10 @@ function Slide({ p, n }: { p: Summary; n: number }) {
   return (
     <article className="flex w-full shrink-0 snap-center flex-col items-center px-[clamp(18px,6vw,112px)] pt-4 pb-6 text-center">
       {p.cover && <img src={p.cover} alt={p.coverAlt} className="aspect-16/10 w-[min(100%,67vh)] rounded-2xl bg-white object-cover object-left-top shadow-[0_18px_50px_rgb(38_49_59/0.3)]" />}
-      <h3 className="title-lg mt-9"><span className="underline decoration-teal/50 decoration-4 underline-offset-8">Project {n}:</span> {p.name}</h3>
+      <h3 className="title-lg mt-9"><span className="underline decoration-second/50 decoration-4 underline-offset-8">Project {n}:</span> {p.name}</h3>
       <TechRow names={p.tech} max={9} className="mt-6 justify-center" />
       <p className="mt-6 max-w-[62ch] text-lg">{p.tagline}</p>
-      <Link to={`/projects/${p.slug}`} className="btn mt-6 bg-cobalt text-white"><Rocket aria-hidden size={18} />Learn more<span className="sr-only"> about {p.name}</span></Link>
+      <Link to={`/projects/${p.slug}`} className="btn mt-6 bg-brand text-white"><Rocket aria-hidden size={18} />Learn more<span className="sr-only"> about {p.name}</span></Link>
     </article>
   )
 }
@@ -101,7 +101,7 @@ function ProjectCard({ p }: { p: Summary }) {
       <p className="mt-1 text-sm text-quiet">{[p.category, STATUS[p.status]].filter(Boolean).join(', ')}</p>
       <p className="mt-4">{p.tagline}</p>
       <TechRow names={p.tech} max={5} className="mt-5 justify-center" />
-      <span aria-hidden className="mt-auto flex items-center gap-2 pt-6 text-cobalt group-hover:underline"><Rocket size={18} className="text-field" />Learn more</span>
+      <span aria-hidden className="mt-auto flex items-center gap-2 pt-6 text-brand group-hover:underline"><Rocket size={18} className="text-field" />Learn more</span>
     </article>
   )
 }
@@ -169,9 +169,9 @@ export function Home() {
                 <li key={t.name} className="w-24">
                   <button type="button" aria-pressed={tool === t.name} className="group flex w-full flex-col items-center gap-2"
                     onClick={() => { flushSync(() => filter(t.name, '')); document.getElementById('all-projects')?.scrollIntoView() }}>
-                    <span className="relative grid size-20 place-items-center overflow-hidden rounded-full border-2 border-teal bg-white group-aria-pressed:border-4 group-aria-pressed:border-cobalt">
+                    <span className="relative grid size-20 place-items-center overflow-hidden rounded-full border-2 border-second bg-white group-aria-pressed:border-4 group-aria-pressed:border-brand">
                       <TechLogo name={t.name} size={40} />
-                      <span aria-hidden className="absolute inset-0 grid place-items-center bg-white/92 text-sm leading-tight font-bold text-teal opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">{count}</span>
+                      <span aria-hidden className="absolute inset-0 grid place-items-center bg-white/92 text-sm leading-tight font-bold text-second opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">{count}</span>
                     </span>
                     <span className="text-sm leading-tight">{t.name}</span>
                     <span className="sr-only">, {count}</span>
@@ -187,7 +187,7 @@ export function Home() {
         <Heading>Projects</Heading>
         {!filtering && featured.length > 0 && (
           <div className="relative isolate pb-10">
-            <div aria-hidden className="absolute inset-x-0 top-[22%] bottom-[8%] -z-10 -skew-y-6 bg-teal/25" />
+            <div aria-hidden className="absolute inset-x-0 top-[22%] bottom-[8%] -z-10 -skew-y-6 bg-second/15" />
             <Slider label="Featured projects">{featured.map((p, i) => <Slide key={p.id} p={p} n={i + 1} />)}</Slider>
           </div>
         )}
@@ -199,7 +199,7 @@ export function Home() {
                 <Search aria-hidden size={18} className="absolute top-4 left-4 text-quiet" />
                 <input type="search" value={query} onChange={(e) => filter(tool, e.target.value)} placeholder="Search by name or tool" className="field pl-11" />
               </label>
-              {tool && <button type="button" onClick={() => filter('', query)} className="btn bg-teal text-white" aria-label={`Stop filtering by ${tool}`}>{tool}<X aria-hidden size={17} /></button>}
+              {tool && <button type="button" onClick={() => filter('', query)} className="btn bg-second text-white" aria-label={`Stop filtering by ${tool}`}>{tool}<X aria-hidden size={17} /></button>}
             </div>
           )}
           <p role="status" className="sr-only">{filtering && `${shown.length} projects found`}{paged.pages > 1 && `, page ${paged.page} of ${paged.pages}`}</p>
@@ -210,7 +210,7 @@ export function Home() {
           {(all.length === 0 || (filtering && shown.length === 0)) && (
             <div className="grid justify-items-center gap-5 py-10 text-center">
               <p className="title-md">{all.length ? 'No project matches that' : 'The first project is on its way'}</p>
-              {all.length > 0 && <button type="button" className="btn bg-cobalt text-white" onClick={() => filter('', '')}>Show all projects</button>}
+              {all.length > 0 && <button type="button" className="btn bg-brand text-white" onClick={() => filter('', '')}>Show all projects</button>}
             </div>
           )}
         </div>
@@ -224,9 +224,9 @@ export function Home() {
               <li key={i} className="card rise relative overflow-clip">
                 {c.image
                   ? <img src={c.image} alt="" loading="lazy" className="aspect-4/3 w-full border-b border-line bg-white object-cover object-top" />
-                  : <span className="grid aspect-4/3 place-items-center bg-soft text-cobalt"><Award aria-hidden size={64} strokeWidth={1.25} /></span>}
+                  : <span className="grid aspect-4/3 place-items-center bg-soft text-brand"><Award aria-hidden size={64} strokeWidth={1.25} /></span>}
                 <div className="p-6 text-center">
-                  <h3 className="title-md text-slate">{c.url ? <a href={c.url} target="_blank" rel="noreferrer" className="after:absolute after:inset-0 hover:text-cobalt">{c.title}</a> : c.title}</h3>
+                  <h3 className="title-md text-slate">{c.url ? <a href={c.url} target="_blank" rel="noreferrer" className="after:absolute after:inset-0 hover:text-brand">{c.title}</a> : c.title}</h3>
                   <p className="mt-1 text-quiet">{[c.issuer, c.date].filter(Boolean).join(', ')}</p>
                 </div>
               </li>

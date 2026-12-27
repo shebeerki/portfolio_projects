@@ -17,7 +17,7 @@ export function Pager({ page, pages, label, hash = '' }: { page: number; pages: 
   const onClick = hash ? undefined : () => scrollTo(0, 0)
   // Every number when they fit, otherwise the ends and the neighbours of the current page.
   const numbers = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => pages <= 5 || n === 1 || n === pages || Math.abs(n - page) <= 1)
-  const step = 'btn min-h-11 rounded-full border border-teal px-4'
+  const step = 'btn min-h-11 rounded-full border border-second px-4'
   return (
     <nav aria-label={label} className="flex flex-wrap items-center justify-center gap-2">
       {page > 1 && <Link to={to(page - 1)} onClick={onClick} className={step} aria-label="Previous page"><ArrowLeft aria-hidden size={18} /><span className="hidden sm:inline">Previous</span></Link>}
@@ -25,7 +25,7 @@ export function Pager({ page, pages, label, hash = '' }: { page: number; pages: 
         <span key={n} className="flex items-center gap-2">
           {i > 0 && n - numbers[i - 1]! > 1 && <span aria-hidden>…</span>}
           <Link to={to(n)} onClick={onClick} aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined}
-            className="btn min-h-11 min-w-11 rounded-full border border-teal px-2 aria-[current=page]:bg-cobalt aria-[current=page]:text-white">{n}</Link>
+            className="btn min-h-11 min-w-11 rounded-full border border-second px-2 aria-[current=page]:bg-brand aria-[current=page]:text-white">{n}</Link>
         </span>
       ))}
       {page < pages && <Link to={to(page + 1)} onClick={onClick} className={step} aria-label="Next page"><span className="hidden sm:inline">Next</span><ArrowRight aria-hidden size={18} /></Link>}
