@@ -164,6 +164,7 @@ func (s *server) sendMessage(c *gin.Context) {
 	var in struct {
 		Name    string `json:"name"`
 		Email   string `json:"email"`
+		Subject string `json:"subject"`
 		Body    string `json:"body"`
 		Website string `json:"website"` // hidden field: only bots fill it in
 	}
@@ -174,7 +175,7 @@ func (s *server) sendMessage(c *gin.Context) {
 		c.JSON(http.StatusCreated, gin.H{"ok": true})
 		return
 	}
-	err := s.store.AddMessage(c, &store.Message{Name: in.Name, Email: in.Email, Body: in.Body})
+	err := s.store.AddMessage(c, &store.Message{Name: in.Name, Email: in.Email, Subject: in.Subject, Body: in.Body})
 	respond(c, err, http.StatusCreated, gin.H{"ok": true})
 }
 

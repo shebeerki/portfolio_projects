@@ -19,6 +19,27 @@ const (
 	demoResume    = "https://example.com/test_resume"
 )
 
+const demoRoles = "test_role_1\ntest_role_2\ntest_role_3"
+
+func demoJobs() []Job {
+	var jobs []Job
+	for i := 1; i <= 3; i++ {
+		jobs = append(jobs, Job{Role: fmt.Sprintf("test_job_%d", i), Company: fmt.Sprintf("test_company_%d", i),
+			Period: "test_start to test_end", Tech: "Python, PostgreSQL, Docker, React",
+			Points: "test_result_1: one line about what you did\ntest_result_2: and what came of it\ntest_result_3: with a number, if you have one"})
+	}
+	return jobs
+}
+
+func demoCertificates() []Certificate {
+	var list []Certificate
+	for i := 1; i <= 3; i++ {
+		list = append(list, Certificate{Title: fmt.Sprintf("test_certificate_%d", i), Issuer: "test_issuer", Date: "test_date",
+			Image: fmt.Sprintf("/seed/test/test_screenshot_%d.webp", i), URL: "https://example.com/test_certificate"})
+	}
+	return list
+}
+
 type DemoCount struct{ Projects, Messages int64 }
 
 func demoSlug(n int) string        { return fmt.Sprintf("test-project-%d", n) }
@@ -46,8 +67,8 @@ func (s *Store) AddDemo(ctx context.Context) (DemoCount, error) {
 		}
 		for i := 1; i <= demoMessages; i++ {
 			tag, err := tx.Exec(ctx, `
-				INSERT INTO messages (name, email, body, read, created_at)
-				SELECT $1, $2, $3, $4, now() - $5 * interval '7 hours'
+				INSERT INTO messages (name, email, body, read, created_at, subject)
+				SELECT $1, $2, $3, $4, now() - $5 * interval '7 hours', 'test_subject'
 				WHERE NOT EXISTS (SELECT FROM messages WHERE name = $1 AND email = $2)`,
 				demoSender(i), demoSenderEmail(i),
 				fmt.Sprintf("test_message_%d\n\nSample text from the contact form.", i), i > 4, i)
@@ -59,8 +80,10 @@ func (s *Store) AddDemo(ctx context.Context) (DemoCount, error) {
 		// Only blank profile fields are filled.
 		_, err := tx.Exec(ctx, `
 			UPDATE profile SET location = coalesce(nullif(location, ''), $1), email = coalesce(nullif(email, ''), $2),
-				available = coalesce(nullif(available, ''), $3), resume_url = coalesce(nullif(resume_url, ''), $4)`,
-			demoLocation, demoEmail, demoAvailable, demoResume)
+				available = coalesce(nullif(available, ''), $3), resume_url = coalesce(nullif(resume_url, ''), $4),
+				roles = coalesce(nullif(roles, ''), $5), experience = coalesce(nullif(experience, '[]'), $6),
+				certificates = coalesce(nullif(certificates, '[]'), $7)`,
+			demoLocation, demoEmail, demoAvailable, demoResume, demoRoles, demoJobs(), demoCertificates())
 		return err
 	})
 	return n, err
@@ -92,8 +115,11 @@ func (s *Store) RemoveDemo(ctx context.Context) (DemoCount, error) {
 			UPDATE profile SET location = CASE WHEN location = $1 THEN '' ELSE location END,
 				email = CASE WHEN email = $2 THEN '' ELSE email END,
 				available = CASE WHEN available = $3 THEN '' ELSE available END,
-				resume_url = CASE WHEN resume_url = $4 THEN '' ELSE resume_url END`,
-			demoLocation, demoEmail, demoAvailable, demoResume)
+				resume_url = CASE WHEN resume_url = $4 THEN '' ELSE resume_url END,
+				roles = CASE WHEN roles = $5 THEN '' ELSE roles END,
+				experience = CASE WHEN experience = $6 THEN '[]' ELSE experience END,
+				certificates = CASE WHEN certificates = $7 THEN '[]' ELSE certificates END`,
+			demoLocation, demoEmail, demoAvailable, demoResume, demoRoles, demoJobs(), demoCertificates())
 		return err
 	})
 	return n, err

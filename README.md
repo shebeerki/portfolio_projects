@@ -27,7 +27,7 @@ make demo-remove  # removes them again
 ```
 
 Both work while the site is running; refresh the page to see the change. Your own projects,
-messages and profile text are left alone. A test project that you rename counts as yours and is
+messages and profile text are left alone (blank profile sections are filled while the test content is there). A test project that you rename counts as yours and is
 kept. Remove the test content before going public.
 
 ## Develop
@@ -52,7 +52,7 @@ If the full site is running, stop it with `make down` first: it also uses port 8
 | `backend/internal/store/` | Models, validation and SQL; `demo.go` is the test content |
 | `backend/internal/api/` | Routes, sign-in, uploads, rate limits, page serving |
 | `frontend/src/pages/` | Home and case study |
-| `frontend/src/components/` | Diagram, gallery, stretching name, contact form |
+| `frontend/src/components/` | Hero, round side menu, sliders, tech logos, diagram, gallery, contact form |
 | `frontend/src/admin/` | The editor |
 | `infra/` | Terraform for AWS |
 

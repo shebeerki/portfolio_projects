@@ -64,7 +64,7 @@ function Upload({ url, done }: { url: string; done: (url: string) => void }) {
 
 export function Panel({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="border-t-2 border-ink py-8">
+    <section className="border-t border-line py-8">
       <h2 className="title-md">{title}</h2>
       {hint && <p className="mt-1 max-w-[70ch] text-quiet">{hint}</p>}
       <div className="mt-5">{children}</div>
@@ -87,7 +87,7 @@ export function Repeater<T extends object>({ items, set, blank, fields, noun, ch
   return (
     <div className="grid gap-4">
       {items.map((item, i) => (
-        <fieldset key={i} className="rounded-xl bg-[#f3f1f7] p-4 sm:p-5">
+        <fieldset key={i} className="rounded-xl bg-mist p-4 sm:p-5">
           <legend className="sr-only">{noun} {i + 1}</legend>
           <div className="flex items-center">
             <p aria-hidden className="grow font-bold first-letter:uppercase">{noun} {i + 1}</p>
@@ -99,7 +99,7 @@ export function Repeater<T extends object>({ items, set, blank, fields, noun, ch
           {children?.(item, (v) => replace(i, v))}
         </fieldset>
       ))}
-      <button type="button" className="btn justify-self-start border-2 border-ink" onClick={() => set([...items, blank()])}>Add {noun}</button>
+      <button type="button" className="btn justify-self-start border border-teal" onClick={() => set([...items, blank()])}>Add {noun}</button>
     </div>
   )
 }
@@ -128,7 +128,7 @@ export function SaveBar({ dirty, save, children }: { dirty: boolean; save: () =>
     }
   }
   return (
-    <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center gap-4 border-t-2 border-ink bg-white px-4 py-3">
+    <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center gap-4 border-t border-line bg-white px-4 py-3">
       <button type="button" className="btn bg-cobalt text-white" disabled={busy || !dirty} onClick={run}>{busy ? 'Saving' : 'Save'}</button>
       <p role={note?.bad ? 'alert' : 'status'} className={note?.bad ? 'font-semibold text-[#b3261e]' : 'text-quiet'}>{note?.text ?? (dirty ? 'You have unsaved changes' : '')}</p>
       <span className="grow" />

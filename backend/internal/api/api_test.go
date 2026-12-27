@@ -189,18 +189,41 @@ func TestMessages(t *testing.T) {
 	c := setup(t)
 	c.want(422, "POST", "/api/messages", gin.H{"name": "A", "email": "nope", "body": "hi"})
 	c.want(201, "POST", "/api/messages", gin.H{"name": "Bot", "email": "b@example.com", "body": "spam", "website": "x"})
-	c.want(201, "POST", "/api/messages", gin.H{"name": "Ana", "email": "ana@example.com", "body": "Hello"})
+	c.want(201, "POST", "/api/messages", gin.H{"name": "Ana", "email": "ana@example.com", "subject": " A role ", "body": "Hello"})
 	c.want(422, "POST", "/api/messages", gin.H{})
 	c.want(422, "POST", "/api/messages", gin.H{})
 	c.want(429, "POST", "/api/messages", gin.H{})
 	c.login()
 	list := decode[[]store.Message](t, c.want(200, "GET", "/api/admin/messages", nil))
-	if len(list) != 1 || list[0].Name != "Ana" {
+	if len(list) != 1 || list[0].Name != "Ana" || list[0].Subject != "A role" {
 		t.Fatalf("want only Ana's message: %+v", list)
 	}
 	path := "/api/admin/messages/" + jsonInt(list[0].ID)
 	c.want(204, "PATCH", path, gin.H{"read": true})
 	c.want(204, "DELETE", path, nil)
+}
+
+func TestProfileSections(t *testing.T) {
+	c := setup(t)
+	c.login()
+	job := gin.H{"role": "Engineer", "company": "Acme", "period": "2024 to now", "tech": "Go, React", "points": "One\nTwo"}
+	cert := gin.H{"title": "Go", "url": "https://example.com/go"}
+	good := gin.H{"name": "Ana", "photo": "/uploads/a.png", "roles": "One\nTwo", "experience": []gin.H{job}, "certificates": []gin.H{cert}}
+	c.want(200, "PUT", "/api/admin/profile", good)
+	p := decode[store.Profile](t, c.want(200, "GET", "/api/profile", nil))
+	if p.Photo != "/uploads/a.png" || p.Roles != "One\nTwo" || len(p.Experience) != 1 || p.Experience[0].Points != "One\nTwo" ||
+		len(p.Certificates) != 1 || p.Certificates[0].URL != "https://example.com/go" {
+		t.Fatalf("not saved: %+v", p)
+	}
+	for _, bad := range []gin.H{
+		{"photo": "javascript:alert(1)"},
+		{"experience": []gin.H{{"company": "Acme"}}},
+		{"certificates": []gin.H{{"title": "Go", "url": "javascript:alert(1)"}}},
+		{"certificates": []gin.H{{"title": "Go", "image": "//example.com/x.png"}}},
+	} {
+		bad["name"] = "Ana"
+		c.want(422, "PUT", "/api/admin/profile", bad)
+	}
 }
 
 func TestUploads(t *testing.T) {

@@ -60,6 +60,13 @@ func imageURL(field, v string) error {
 	return webURL(field, v)
 }
 
+func optionalImage(field, v string) error {
+	if v == "" {
+		return nil
+	}
+	return imageURL(field, v)
+}
+
 func Email(v string) error {
 	a, err := mail.ParseAddress(v)
 	if err != nil || a.Address != v {
@@ -214,8 +221,28 @@ func (p *Profile) Validate() error {
 		}
 	}
 	// A résumé can be a file on this site or an external link.
-	if p.ResumeURL != "" {
-		if err := imageURL("Résumé", p.ResumeURL); err != nil {
+	if err := optionalImage("Résumé", p.ResumeURL); err != nil {
+		return err
+	}
+	if err := optionalImage("Photo", p.Photo); err != nil {
+		return err
+	}
+	for i, j := range p.Experience {
+		if j.Role == "" {
+			return invalid("Job %d needs a role", i+1)
+		}
+		if err := optionalImage(j.Role, j.Logo); err != nil {
+			return err
+		}
+	}
+	for i, c := range p.Certificates {
+		if c.Title == "" {
+			return invalid("Certificate %d needs a title", i+1)
+		}
+		if err := optionalImage(c.Title, c.Image); err != nil {
+			return err
+		}
+		if err := webURL(c.Title, c.URL); err != nil {
 			return err
 		}
 	}
@@ -231,7 +258,8 @@ func (p *Profile) Validate() error {
 }
 
 func (m *Message) Validate() error {
-	m.Name, m.Email, m.Body = strings.TrimSpace(m.Name), strings.TrimSpace(m.Email), strings.TrimSpace(m.Body)
+	m.Name, m.Email = strings.TrimSpace(m.Name), strings.TrimSpace(m.Email)
+	m.Subject, m.Body = strings.TrimSpace(m.Subject), strings.TrimSpace(m.Body)
 	switch {
 	case m.Name == "":
 		return invalid("Enter your name")
@@ -239,6 +267,8 @@ func (m *Message) Validate() error {
 		return invalid("Keep the name under 100 characters")
 	case len(m.Email) > 254:
 		return invalid("Enter a valid email address")
+	case utf8.RuneCountInString(m.Subject) > 150:
+		return invalid("Keep the subject under 150 characters")
 	case m.Body == "":
 		return invalid("Write a message")
 	case utf8.RuneCountInString(m.Body) > 5000:

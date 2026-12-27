@@ -7,6 +7,24 @@ type Link struct {
 	URL   string `json:"url"`
 }
 
+// Job is one card in the experience section.
+type Job struct {
+	Role    string `json:"role"`
+	Company string `json:"company"`
+	Period  string `json:"period"`
+	Logo    string `json:"logo"`
+	Tech    string `json:"tech"`   // separated by commas
+	Points  string `json:"points"` // one per line
+}
+
+type Certificate struct {
+	Title  string `json:"title"`
+	Issuer string `json:"issuer"`
+	Date   string `json:"date"`
+	Image  string `json:"image"`
+	URL    string `json:"url"`
+}
+
 type Profile struct {
 	Name      string `json:"name" db:"name"`
 	Headline  string `json:"headline" db:"headline"`
@@ -16,7 +34,12 @@ type Profile struct {
 	Email     string `json:"email" db:"email"`
 	Available string `json:"available" db:"available"`
 	ResumeURL string `json:"resumeUrl" db:"resume_url"`
+	Photo     string `json:"photo" db:"photo"`
+	Roles     string `json:"roles" db:"roles"` // one per line
 	Links     []Link `json:"links" db:"links"`
+
+	Experience   []Job         `json:"experience" db:"experience"`
+	Certificates []Certificate `json:"certificates" db:"certificates"`
 }
 
 // Summary is what a project card needs.
@@ -141,6 +164,7 @@ type Message struct {
 	ID        int64     `json:"id" db:"id"`
 	Name      string    `json:"name" db:"name"`
 	Email     string    `json:"email" db:"email"`
+	Subject   string    `json:"subject" db:"subject"`
 	Body      string    `json:"body" db:"body"`
 	Read      bool      `json:"read" db:"read"`
 	CreatedAt time.Time `json:"createdAt" db:"created_at"`

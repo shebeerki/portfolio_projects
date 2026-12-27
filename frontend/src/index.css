@@ -1,19 +1,19 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/anybody/wdth.css';
-@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/raleway';
+@import '@fontsource-variable/open-sans';
 
 @theme {
-  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --font-display: 'Anybody Variable', 'Arial Black', sans-serif;
-  --color-ink: #1b1230;
-  --color-quiet: #5d5670;
-  --color-line: #ddd9e6;
-  --color-cobalt: #2f4bff;
-  --color-coral: #ff7a59;
-  --color-sun: #ffc93c;
-  --color-mint: #3fd6a8;
-  --color-pink: #ffb3e0;
-  --color-plum: #3d1766;
+  --font-sans: 'Open Sans Variable', system-ui, sans-serif;
+  --font-display: 'Raleway Variable', 'Open Sans Variable', sans-serif;
+  --color-ink: #26313b;
+  --color-slate: #45505b;
+  --color-quiet: #5a6570;
+  --color-line: #dde3e8;
+  --color-mist: #f5f7f9;
+  --color-cobalt: #0563bb;
+  --color-teal: #2c6975;
+  --color-sea: #68b2a0;
+  --shadow-card: 0 6px 40px rgb(69 80 91 / 0.12);
 }
 
 /* data-accent dresses everything inside it in one project's colours. */
@@ -21,55 +21,67 @@
   --color-field: var(--field);
   --color-on: var(--on);
   --color-soft: var(--soft);
-  --color-pop: var(--pop);
 }
-:root, [data-accent='cobalt'] { --field: #2f4bff; --on: #ffffff; --soft: #eceeff; --pop: #ffc93c; }
-[data-accent='coral'] { --field: #ff7a59; --on: #1b1230; --soft: #ffeee8; --pop: #2f4bff; }
-[data-accent='sun'] { --field: #ffc93c; --on: #1b1230; --soft: #fff5d8; --pop: #ff7a59; }
-[data-accent='mint'] { --field: #3fd6a8; --on: #1b1230; --soft: #e0f9f0; --pop: #3d1766; }
-[data-accent='pink'] { --field: #ffb3e0; --on: #1b1230; --soft: #ffeff9; --pop: #2f4bff; }
-[data-accent='plum'] { --field: #3d1766; --on: #ffffff; --soft: #f1eaf8; --pop: #ffb3e0; }
+:root, [data-accent='cobalt'] { --field: #0563bb; --on: #ffffff; --soft: #e6f1fb; }
+[data-accent='coral'] { --field: #ff9252; --on: #26313b; --soft: #fff0e6; }
+[data-accent='sun'] { --field: #ffbb2c; --on: #26313b; --soft: #fff6df; }
+[data-accent='mint'] { --field: #68b2a0; --on: #26313b; --soft: #e4f2ee; }
+[data-accent='pink'] { --field: #d9045f; --on: #ffffff; --soft: #fde7f0; }
+[data-accent='plum'] { --field: #6246d6; --on: #ffffff; --soft: #eeebfb; }
 
 @layer base {
-  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
-  body { background: #fff; color: var(--color-ink); font-size: 17px; line-height: 1.6; overflow-x: clip; }
-  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  html { scroll-behavior: smooth; }
+  body { background: #fff; color: var(--color-ink); font-size: 16px; line-height: 1.7; overflow-x: clip; }
+  /* Raleway's default figures hang below the line. */
+  h1, h2, h3 { font-family: var(--font-display); font-variant-numeric: lining-nums; text-wrap: balance; }
   p { text-wrap: pretty; }
   button, summary, select { cursor: pointer; }
-  button:disabled { cursor: not-allowed; opacity: 0.5; }
-  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-  ::selection { background: var(--color-sun); color: var(--color-ink); }
+  button:disabled { cursor: not-allowed; opacity: 0.4; }
+  :focus-visible { outline: 3px solid var(--color-cobalt); outline-offset: 3px; }
+  ::selection { background: var(--color-cobalt); color: #fff; }
+}
+
+/* The home page settles on a section when scrolling stops near its start. */
+@media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  html:has([data-snap]) { scroll-snap-type: y proximity; }
+  [data-snap] > section { scroll-snap-align: start; }
 }
 
 @utility wrap {
   width: 100%;
-  max-width: 1320px;
+  max-width: 1400px;
   margin-inline: auto;
-  padding-inline: clamp(16px, 4vw, 56px);
+  padding-inline: clamp(18px, 5vw, 56px);
+  /* Room for the round menu on the left, matched on the right to stay centred. */
+  @media (min-width: 1024px) { padding-inline: 112px; }
 }
 @utility title-xl {
   font-family: var(--font-display);
-  font-weight: 850;
-  font-stretch: 118%;
+  font-variant-numeric: lining-nums;
+  font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(2.5rem, 7.2vw, 6.5rem);
+  letter-spacing: -0.015em;
+  font-size: clamp(2.4rem, 5.2vw, 4.25rem);
   overflow-wrap: anywhere;
 }
 @utility title-lg {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 112%;
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-  font-size: clamp(1.9rem, 4vw, 3.25rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  line-height: 1.2;
+  font-size: clamp(1.6rem, 2.8vw, 2.25rem);
 }
 @utility title-md {
   font-family: var(--font-display);
-  font-weight: 750;
-  font-stretch: 106%;
-  line-height: 1.2;
-  font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  line-height: 1.3;
+  font-size: 1.25rem;
+}
+@utility spaced {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.875rem;
 }
 @utility btn {
   display: inline-flex;
@@ -77,22 +89,42 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 48px;
-  padding: 0.6rem 1.35rem;
-  border-radius: 999px;
+  padding: 0.6rem 1.4rem;
+  border-radius: 8px;
   font-weight: 650;
-  transition: transform 0.15s;
-  &:hover:not(:disabled) { transform: translateY(-2px); }
+  transition: filter 0.2s, background-color 0.2s, color 0.2s;
+  &:hover:not(:disabled) { filter: brightness(0.92); }
 }
 @utility field {
   width: 100%;
-  min-height: 46px;
-  padding: 0.55rem 0.8rem;
-  border: 1.5px solid #8d86a0;
-  border-radius: 10px;
-  background: #fff;
+  min-height: 50px;
+  padding: 0.7rem 1rem;
+  border: 1px solid #84909b;
+  border-radius: 8px;
+  background: var(--color-mist);
   color: var(--color-ink);
   font-size: 16px;
 }
+@utility card {
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+/* Fades a block up as it scrolls into view. Browsers without scroll timelines show it at once. */
+@utility rise {
+  @supports (animation-timeline: view()) {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 220px;
+  }
+}
+@keyframes rise { from { opacity: 0; translate: 0 48px; } }
+
+@utility ring-pulse { animation: ring 4s ease-out infinite; }
+@keyframes ring { from { scale: 1; opacity: 0.9; } to { scale: 1.45; opacity: 0; } }
+@utility caret { animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

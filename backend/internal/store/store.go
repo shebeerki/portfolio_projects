@@ -117,7 +117,7 @@ func (s *Store) Seed(ctx context.Context, files fs.FS) (bool, error) {
 }
 
 func (s *Store) Profile(ctx context.Context) (Profile, error) {
-	rows, _ := s.pool.Query(ctx, `SELECT name, headline, intro, about, location, email, available, resume_url, links FROM profile`)
+	rows, _ := s.pool.Query(ctx, `SELECT name, headline, intro, about, location, email, available, resume_url, links, photo, roles, experience, certificates FROM profile`)
 	p, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[Profile])
 	return p, notFound(err)
 }
@@ -131,11 +131,13 @@ func saveProfile(ctx context.Context, tx pgx.Tx, p *Profile) error {
 		return err
 	}
 	_, err := tx.Exec(ctx, `
-		INSERT INTO profile (id, name, headline, intro, about, location, email, available, resume_url, links)
-		VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9)
+		INSERT INTO profile (id, name, headline, intro, about, location, email, available, resume_url, links, photo, roles, experience, certificates)
+		VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
 		ON CONFLICT (id) DO UPDATE SET name = $1, headline = $2, intro = $3, about = $4, location = $5,
-			email = $6, available = $7, resume_url = $8, links = $9, updated_at = now()`,
-		p.Name, p.Headline, p.Intro, p.About, p.Location, p.Email, p.Available, p.ResumeURL, orEmpty(p.Links))
+			email = $6, available = $7, resume_url = $8, links = $9, photo = $10, roles = $11,
+			experience = $12, certificates = $13, updated_at = now()`,
+		p.Name, p.Headline, p.Intro, p.About, p.Location, p.Email, p.Available, p.ResumeURL, orEmpty(p.Links),
+		p.Photo, p.Roles, orEmpty(p.Experience), orEmpty(p.Certificates))
 	return err
 }
 
@@ -143,12 +145,12 @@ func (s *Store) AddMessage(ctx context.Context, m *Message) error {
 	if err := m.Validate(); err != nil {
 		return err
 	}
-	_, err := s.pool.Exec(ctx, `INSERT INTO messages (name, email, body) VALUES ($1, $2, $3)`, m.Name, m.Email, m.Body)
+	_, err := s.pool.Exec(ctx, `INSERT INTO messages (name, email, subject, body) VALUES ($1, $2, $3, $4)`, m.Name, m.Email, m.Subject, m.Body)
 	return err
 }
 
 func (s *Store) Messages(ctx context.Context) ([]Message, error) {
-	rows, _ := s.pool.Query(ctx, `SELECT id, name, email, body, read, created_at FROM messages ORDER BY created_at DESC LIMIT 200`)
+	rows, _ := s.pool.Query(ctx, `SELECT id, name, email, subject, body, read, created_at FROM messages ORDER BY created_at DESC LIMIT 200`)
 	return pgx.CollectRows(rows, pgx.RowToStructByName[Message])
 }
 

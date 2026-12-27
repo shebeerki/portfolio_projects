@@ -1,7 +1,10 @@
 export type Link = { label: string; url: string }
+export type Job = { role: string; company: string; period: string; logo: string; tech: string; points: string }
+export type Certificate = { title: string; issuer: string; date: string; image: string; url: string }
 export type Profile = {
   name: string; headline: string; intro: string; about: string; location: string
   email: string; available: string; resumeUrl: string; links: Link[]
+  photo: string; roles: string; experience: Job[]; certificates: Certificate[]
 }
 export type Summary = {
   id: number; slug: string; name: string; tagline: string; category: string; status: string
@@ -27,7 +30,7 @@ export type Project = {
   screenshots: Screenshot[]; decisions: Decision[]; challenges: Challenge[]; workflows: Workflow[]
 }
 export type ToolboxItem = { name: string; category: string; projects: string[] }
-export type Message = { id: number; name: string; email: string; body: string; read: boolean; createdAt: string }
+export type Message = { id: number; name: string; email: string; subject: string; body: string; read: boolean; createdAt: string }
 
 export const ACCENTS = ['cobalt', 'coral', 'sun', 'mint', 'pink', 'plum'] as const
 export const STATUS: Record<string, string> = {

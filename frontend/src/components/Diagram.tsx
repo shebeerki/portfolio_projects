@@ -3,12 +3,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Edge, Node, Workflow } from '../types'
 
 export const KINDS: Record<string, { name: string; icon: typeof Cog; look: string }> = {
-  input: { name: 'Starts here', icon: LogIn, look: 'bg-pink text-ink' },
-  process: { name: 'Process', icon: Cog, look: 'bg-white text-ink' },
-  store: { name: 'Data', icon: Database, look: 'bg-mint text-ink' },
-  model: { name: 'AI model', icon: Brain, look: 'bg-sun text-ink' },
-  decision: { name: 'Decision', icon: Split, look: 'bg-plum text-white' },
-  output: { name: 'Result', icon: Monitor, look: 'bg-cobalt text-white' },
+  input: { name: 'Starts here', icon: LogIn, look: 'bg-[#fde7f0] text-[#b8034f]' },
+  process: { name: 'Process', icon: Cog, look: 'bg-[#eef1f4] text-slate' },
+  store: { name: 'Data', icon: Database, look: 'bg-[#e4f2ee] text-teal' },
+  model: { name: 'AI model', icon: Brain, look: 'bg-[#fff0d0] text-[#8a5a00]' },
+  decision: { name: 'Decision', icon: Split, look: 'bg-[#eeebfb] text-[#6246d6]' },
+  output: { name: 'Result', icon: Monitor, look: 'bg-[#e6f1fb] text-cobalt' },
 }
 
 type Box = { x: number; y: number; w: number; h: number }
@@ -91,14 +91,14 @@ export function Diagram({ workflow }: { workflow: Workflow }) {
           <div className="relative" style={{ width: canvasW, height: canvasH }}>
             <svg aria-hidden width={canvasW} height={canvasH} className="absolute inset-0 overflow-visible">
               <defs>
-                {[['off', '#8d86a0'], ['on', '#1b1230']].map(([id, fill]) => (
+                {[['off', '#8e9aa5'], ['on', '#0563bb']].map(([id, fill]) => (
                   <marker key={id} id={`tip-${id}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
                     <path d="M0 0L10 5L0 10z" fill={fill} />
                   </marker>
                 ))}
               </defs>
               {arrows.map(({ e, on, d }, i) => (
-                <path key={i} d={d} fill="none" stroke={on ? '#1b1230' : '#8d86a0'} strokeWidth={on ? 3 : 1.75}
+                <path key={i} d={d} fill="none" stroke={on ? '#0563bb' : '#8e9aa5'} strokeWidth={on ? 3 : 1.75}
                   markerEnd={`url(#tip-${on ? 'on' : 'off'})`} data-edge={`${e.from}-${e.to}`} />
               ))}
             </svg>
@@ -108,32 +108,32 @@ export function Diagram({ workflow }: { workflow: Workflow }) {
               const on = i === index
               return (
                 <button key={n.id} type="button" aria-pressed={on} onClick={() => go(i)}
-                  className={`absolute flex flex-col items-start justify-between rounded-xl border-2 border-ink p-2.5 text-left text-sm leading-tight font-bold transition-[box-shadow,translate] ${k.look} ${on ? '-translate-y-1 shadow-[0_6px_0_#1b1230]' : 'hover:shadow-[0_3px_0_#1b1230]'}`}
+                  className={`absolute flex flex-col items-start justify-between rounded-xl border-2 bg-white p-2.5 text-left text-sm leading-tight font-bold transition-[box-shadow,border-color] ${on ? 'border-cobalt shadow-[0_8px_24px_rgb(5_99_187/0.28)]' : 'border-line hover:border-cobalt'}`}
                   style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
-                  <k.icon aria-hidden size={18} />
+                  <span className={`grid size-8 place-items-center rounded-full ${k.look}`}><k.icon aria-hidden size={17} /></span>
                   <span>{n.label}</span>
                 </button>
               )
             })}
             {arrows.filter(({ e }) => e.label).map(({ e, x, y }, i) => (
-              <span key={i} className="pointer-events-none absolute -translate-1/2 rounded-full border border-ink bg-white px-1.5 text-[13px] leading-5 font-semibold" style={{ left: x, top: y }}>{e.label}</span>
+              <span key={i} className="pointer-events-none absolute -translate-1/2 rounded-full border border-line bg-white px-1.5 text-[13px] leading-5 font-semibold" style={{ left: x, top: y }}>{e.label}</span>
             ))}
           </div>
         )}
       </div>
 
-      <div className="mt-8 grid gap-5 rounded-2xl bg-ink p-5 text-white sm:grid-cols-[1fr_auto] sm:items-end sm:p-7">
+      <div className="mt-8 grid gap-5 card p-5 sm:grid-cols-[1fr_auto] sm:items-end sm:p-7">
         <div aria-live="polite" className="min-h-32 sm:min-h-28">
-          <p className="text-[15px] text-white/80">{kind.name}, step {index + 1} of {steps.length}</p>
+          <p className="text-[15px] text-quiet">{kind.name}, step {index + 1} of {steps.length}</p>
           <p className="title-md mt-1">{current.label}</p>
           <p className="mt-2 max-w-[65ch]">{current.detail}</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" className="btn w-12 bg-white p-0 text-ink" aria-label="Previous step" disabled={index === 0} onClick={() => go(index - 1)}><ArrowLeft aria-hidden size={20} /></button>
-          <button type="button" className="btn bg-sun text-ink" onClick={() => { if (!playing && index === last) setActive(0); setPlaying(!playing) }}>
+          <button type="button" className="btn w-12 rounded-full bg-[#eef1f4] p-0 text-slate" aria-label="Previous step" disabled={index === 0} onClick={() => go(index - 1)}><ArrowLeft aria-hidden size={20} /></button>
+          <button type="button" className="btn rounded-full bg-cobalt text-white" onClick={() => { if (!playing && index === last) setActive(0); setPlaying(!playing) }}>
             {playing ? <Pause aria-hidden size={18} /> : <Play aria-hidden size={18} />}{playing ? 'Pause' : 'Play'}
           </button>
-          <button type="button" className="btn w-12 bg-white p-0 text-ink" aria-label="Next step" disabled={index === last} onClick={() => go(index + 1)}><ArrowRight aria-hidden size={20} /></button>
+          <button type="button" className="btn w-12 rounded-full bg-[#eef1f4] p-0 text-slate" aria-label="Next step" disabled={index === last} onClick={() => go(index + 1)}><ArrowRight aria-hidden size={20} /></button>
         </div>
       </div>
     </div>

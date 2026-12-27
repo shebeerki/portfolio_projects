@@ -16,3 +16,6 @@ tfplan
 
 # AWS access keys downloaded from the console
 *accessKeys*.csv
+
+# Saved editor password
+*password*.txt
